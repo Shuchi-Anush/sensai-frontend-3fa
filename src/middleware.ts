@@ -18,10 +18,12 @@ export async function middleware(request: NextRequest) {
   
   // Public paths that don't require authentication
   const publicPaths = ['/api/auth']
+  const publicSuffixes = ['/evaluate']
+  const isPublicSuffix = publicSuffixes.some(suffix => pathname.endsWith(suffix))
   const isPublicPath = publicPaths.some(path => pathname.startsWith(path))
   
   // If the path is public, allow access
-  if (isPublicPath) {
+  if (isPublicPath || isPublicSuffix) {
     return NextResponse.next()
   }
   
