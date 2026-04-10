@@ -1,8 +1,7 @@
 import NextAuth from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { JWT } from "next-auth/jwt";
-import { Session } from "next-auth";
-import type { User, Account, Profile } from "next-auth";
+import type { JWT } from "next-auth/jwt";
+import type { Session, User, Account } from "next-auth";
 import { registerUserWithBackend } from "./utils";
 
 export const authOptions = {
@@ -12,73 +11,93 @@ export const authOptions = {
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
     }),
   ],
+
   pages: {
     signIn: "/login",
   },
+
   callbacks: {
-    async jwt({ token, user, account }) {
-      // If signing in for the first time, save user info in token
+    async jwt({
+      token,
+      user,
+      account,
+    }: {
+      token: JWT & { userId?: string | number; accessToken?: string };
+      user?: User;
+      account?: Account | null;
+    }) {
       if (account && user) {
         token.accessToken = account.access_token;
-        token.idToken = account.id_token;
-        
-        // If this is a Google signin, get userId from backend
-        if (account.provider === 'google') {
+
+        if (account.provider === "google") {
           try {
-            const result = await registerUserWithBackend(user, account);
-            
-            // Extract the ID from the result
-            if (result && result.id) {
-              // Store the backend userId directly in the token
-              token.userId = result.id;
-            } else {
-              console.error("Backend response missing ID field");
+            // ✅ Normalize user BEFORE sending to backend
+            const normalizedUser = {
+              name: user.name || "",
+              email: user.email || "",
+              image: user.image || "",
+            };
+
+            const result = await registerUserWithBackend(
+              normalizedUser,
+              account
+            );
+
+            console.log("Backend register result:", result);
+
+            if (result) {
+              const r = result as Record<string, unknown>;
+
+              const userId =
+                (r as any).id ||
+                (r as any).user_id ||
+                (r as any).userId;
+
+              if (userId) {
+                token.userId = userId;
+              } else {
+                console.error("❌ Backend response missing user ID:", result);
+              }
             }
           } catch (error) {
-            console.error("Error storing backend user ID:", error);
+            console.error("❌ Error storing backend user ID:", error);
           }
         }
       }
-      
+
       return token;
     },
-    
-    async session({ session, token }) {      
-      // Send properties to the client
+
+    async session({
+      session,
+      token,
+    }: {
+      session: Session;
+      token: JWT & { userId?: string | number; accessToken?: string };
+    }) {
       if (session.user) {
-        // Use the backend user ID directly as the main ID
         if (token.userId) {
-          session.user.id = String(token.userId); // Ensure ID is stored as string
+          (session.user as any).id = String(token.userId);
         } else {
-          console.log("No userId in token!");
+          console.log("⚠️ No userId in token!");
         }
-        
-        // Add access token to session if it exists
+
         if (token.accessToken) {
           (session as any).accessToken = token.accessToken;
         }
       }
-      
+
       return session;
     },
-    
-    async signIn({ user, account, profile }) {
-      if (!account || !profile) return true;
-      
-      try {
-        // We no longer need to call registerUserWithBackend here
-        // since we're now doing it in the jwt callback to store the ID
-        return true;
-      } catch (error) {
-        console.error("Error during sign in:", error);
-        // Still return true to not block the auth flow
-        return true;
-      }
-    }
+
+    async signIn() {
+      return true;
+    },
   },
+
   secret: process.env.NEXTAUTH_SECRET,
 };
 
 const handler = NextAuth(authOptions);
 
-export { handler as GET, handler as POST }; 
+export { handler as GET, handler as POST };
