@@ -22,11 +22,19 @@ import {
   CheckCircle2,
   XCircle,
   History,
+  Bug,
+  CircleAlert,
+  MessageSquareWarning,
 } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
 /* ------------------------------------------------------------------ */
+
+interface EvaluatorFeedback {
+  verdict: string;
+  issues: string[];
+}
 
 interface EvaluationResult {
   input_type: string;
@@ -36,6 +44,11 @@ interface EvaluationResult {
   final_score: number;
   confidence: number;
   explanation: string[];
+  feedback?: {
+    auto: EvaluatorFeedback;
+    ai: EvaluatorFeedback;
+    human: EvaluatorFeedback;
+  };
 }
 
 interface HistoryItem extends EvaluationResult {
@@ -584,22 +597,196 @@ export default function EvaluatePage() {
                   </h2>
                 </div>
                 <div className="space-y-3">
-                  {result.explanation.map((exp, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 1.6 + i * 0.15 }}
-                      className="flex items-start gap-3 text-sm text-zinc-300"
-                    >
-                      <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-violet-500/10 text-violet-400 flex items-center justify-center text-[11px] font-bold border border-violet-500/20">
-                        {i + 1}
-                      </span>
-                      <span>{exp}</span>
-                    </motion.div>
-                  ))}
+                  <motion.div
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 1.6 }}
+                    className="flex flex-col gap-2 text-sm text-zinc-300 mb-4"
+                  >
+                    <div className="flex items-center gap-2">
+                        <span className="flex-shrink-0 w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-[12px] font-bold border border-cyan-500/20">
+                        1
+                        </span>
+                        <h3 className="font-semibold text-cyan-400">Automated graded score after evaluation</h3>
+                    </div>
+                    <div className="ml-8 text-zinc-400 bg-black/20 p-3 rounded-lg border border-white/5">
+                        <span className="font-medium text-white">{result.scores.auto * 100} / 100</span> — {result.feedback?.auto.verdict || "Evaluated correctly."}
+                    </div>
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 1.75 }}
+                    className="flex flex-col gap-2 text-sm text-zinc-300 mb-4"
+                  >
+                    <div className="flex items-center gap-2">
+                        <span className="flex-shrink-0 w-6 h-6 rounded-full bg-violet-500/10 text-violet-400 flex items-center justify-center text-[12px] font-bold border border-violet-500/20">
+                        2
+                        </span>
+                        <h3 className="font-semibold text-violet-400">AI Feedback</h3>
+                    </div>
+                    <div className="ml-8 text-zinc-400 bg-black/20 p-3 rounded-lg border border-white/5 space-y-2">
+                        <p className="font-medium text-white">{result.feedback?.ai.verdict}</p>
+                        {result.feedback?.ai.issues && result.feedback.ai.issues.length > 0 && (
+                            <ul className="list-disc pl-4 space-y-1 mt-2 text-zinc-400">
+                                {result.feedback.ai.issues.map((issue, idx) => (
+                                    <li key={idx}>{issue}</li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 1.9 }}
+                    className="flex flex-col gap-2 text-sm text-zinc-300"
+                  >
+                    <div className="flex items-center gap-2">
+                        <span className="flex-shrink-0 w-6 h-6 rounded-full bg-amber-500/10 text-amber-400 flex items-center justify-center text-[12px] font-bold border border-amber-500/20">
+                        3
+                        </span>
+                        <h3 className="font-semibold text-amber-400">Human Feedback</h3>
+                    </div>
+                    <div className="ml-8 text-zinc-400 bg-black/20 p-3 rounded-lg border border-white/5 space-y-2">
+                        <p className="font-medium text-white">{result.feedback?.human.verdict}</p>
+                        {result.feedback?.human.issues && result.feedback.human.issues.length > 0 && (
+                            <ul className="list-disc pl-4 space-y-1 mt-2 text-zinc-400">
+                                {result.feedback.human.issues.map((issue, idx) => (
+                                    <li key={idx}>"{issue}"</li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                  </motion.div>
                 </div>
               </motion.div>
+
+              {/* Explainable AI Feedback */}
+              {result.feedback && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.8 }}
+                  className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 backdrop-blur-xl p-6 shadow-2xl shadow-black/40"
+                >
+                  <div className="flex items-center gap-2 mb-5">
+                    <MessageSquareWarning className="w-4 h-4 text-rose-400" />
+                    <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider">
+                      Explainable AI — What to Fix
+                    </h2>
+                  </div>
+                  <div className="space-y-5">
+                    {/* Auto (Correctness) Feedback */}
+                    {(() => {
+                      const fb = result.feedback!.auto;
+                      const hasIssues = fb.issues && fb.issues.length > 0;
+                      return (
+                        <motion.div
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 1.9 }}
+                        >
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className={`w-2 h-2 rounded-full ${hasIssues ? 'bg-red-400' : 'bg-emerald-400'}`} />
+                            <span className="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Correctness</span>
+                            <span className="text-xs text-zinc-500">— {fb.verdict}</span>
+                          </div>
+                          {hasIssues ? (
+                            <div className="ml-4 space-y-1.5">
+                              {fb.issues.map((issue, i) => (
+                                <div key={i} className="flex items-start gap-2 text-sm">
+                                  <Bug className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-red-400" />
+                                  <span className="text-zinc-300">{issue}</span>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="ml-4 flex items-center gap-2 text-sm text-emerald-400/80">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>No correctness issues found</span>
+                            </div>
+                          )}
+                        </motion.div>
+                      );
+                    })()}
+
+                    <div className="border-t border-zinc-800/40" />
+
+                    {/* AI (Depth) Feedback */}
+                    {(() => {
+                      const fb = result.feedback!.ai;
+                      const hasIssues = fb.issues && fb.issues.length > 0;
+                      return (
+                        <motion.div
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 2.0 }}
+                        >
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className={`w-2 h-2 rounded-full ${hasIssues ? 'bg-amber-400' : 'bg-emerald-400'}`} />
+                            <span className="text-xs font-semibold text-violet-400 uppercase tracking-wider">Depth & Quality</span>
+                            <span className="text-xs text-zinc-500">— {fb.verdict}</span>
+                          </div>
+                          {hasIssues ? (
+                            <div className="ml-4 space-y-1.5">
+                              {fb.issues.map((issue, i) => (
+                                <div key={i} className="flex items-start gap-2 text-sm">
+                                  <CircleAlert className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-amber-400" />
+                                  <span className="text-zinc-300">{issue}</span>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="ml-4 flex items-center gap-2 text-sm text-emerald-400/80">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Excellent depth and quality</span>
+                            </div>
+                          )}
+                        </motion.div>
+                      );
+                    })()}
+
+                    <div className="border-t border-zinc-800/40" />
+
+                    {/* Human (Readability) Feedback */}
+                    {(() => {
+                      const fb = result.feedback!.human;
+                      const hasIssues = fb.issues && fb.issues.length > 0;
+                      return (
+                        <motion.div
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 2.1 }}
+                        >
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className={`w-2 h-2 rounded-full ${hasIssues ? 'bg-amber-400' : 'bg-emerald-400'}`} />
+                            <span className="text-xs font-semibold text-amber-400 uppercase tracking-wider">Readability & Style</span>
+                            <span className="text-xs text-zinc-500">— {fb.verdict}</span>
+                          </div>
+                          {hasIssues ? (
+                            <div className="ml-4 space-y-1.5">
+                              {fb.issues.map((issue, i) => (
+                                <div key={i} className="flex items-start gap-2 text-sm">
+                                  <CircleAlert className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-amber-400" />
+                                  <span className="text-zinc-300">{issue}</span>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="ml-4 flex items-center gap-2 text-sm text-emerald-400/80">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Clean and readable</span>
+                            </div>
+                          )}
+                        </motion.div>
+                      );
+                    })()}
+                  </div>
+                </motion.div>
+              )}
 
               {/* Raw JSON */}
               <motion.details
