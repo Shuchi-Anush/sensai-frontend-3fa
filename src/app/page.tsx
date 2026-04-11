@@ -7,6 +7,8 @@ import { useSession } from "next-auth/react";
 import { useCourses, useSchools, Course as ApiCourse } from "@/lib/api";
 import CourseCard from "@/components/CourseCard";
 import CreateCourseDialog from "@/components/CreateCourseDialog";
+import Link from "next/link";
+import { Brain, ArrowRight, Sparkles } from "lucide-react";
 
 export default function Home() {
   const router = useRouter();
@@ -257,6 +259,46 @@ export default function Home() {
                   ))}
                 </div>
               )}
+
+              {/* MMEE Evaluator Feature Card */}
+              <div className="mt-12">
+                <Link href="/evaluate" className="block group">
+                  <div className="relative rounded-2xl overflow-hidden border border-violet-200 dark:border-violet-500/20 bg-gradient-to-br from-violet-50 via-white to-purple-50 dark:from-violet-950/40 dark:via-zinc-900 dark:to-purple-950/30 p-6 sm:p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-violet-300 dark:hover:border-violet-500/40">
+                    {/* Background glow */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-violet-400/5 dark:bg-violet-500/10 rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute bottom-0 left-0 w-48 h-48 bg-cyan-400/5 dark:bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+
+                    <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                      {/* Icon */}
+                      <div className="flex-shrink-0 w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/25">
+                        <Brain className="w-7 h-7 text-white" />
+                      </div>
+
+                      {/* Content */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">MMEE Evaluator</h3>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-100 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-500/20">
+                            <Sparkles className="w-3 h-3" />
+                            AI-Powered
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-500 dark:text-zinc-400 leading-relaxed">
+                          Evaluate code, text, and problem-solving with three independent AI scorers.
+                          Get detailed feedback with conflict detection, explainable scoring, and confidence metrics.
+                        </p>
+                      </div>
+
+                      {/* Arrow */}
+                      <div className="flex-shrink-0 hidden sm:flex items-center">
+                        <div className="w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-500/10 flex items-center justify-center group-hover:bg-violet-200 dark:group-hover:bg-violet-500/20 transition-colors">
+                          <ArrowRight className="w-5 h-5 text-violet-600 dark:text-violet-400 group-hover:translate-x-0.5 transition-transform" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              </div>
             </>
           )}
         </main>

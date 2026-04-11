@@ -8,7 +8,7 @@ import { signOut, useSession } from "next-auth/react";
 import { useSchools } from "@/lib/api";
 import CreateCourseDialog from "@/components/CreateCourseDialog";
 import SchoolPickerDialog from "@/components/SchoolPickerDialog";
-import { ChevronDown, Plus, X, Book, School } from "lucide-react";
+import { ChevronDown, Plus, X, Book, School, Brain } from "lucide-react";
 import { Cohort } from "@/types";
 import { useThemePreference } from "@/lib/hooks/useThemePreference";
 
@@ -186,6 +186,14 @@ export function Header({
 
                 {/* Right side actions */}
                 <div className="flex items-center space-x-4 pr-1">
+                        {/* MMEE Evaluator Link */}
+                        <button
+                            onClick={() => router.push('/evaluate')}
+                            className="hidden md:flex items-center gap-2 px-5 py-3 text-sm font-medium rounded-full cursor-pointer bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 hover:bg-violet-200 dark:hover:bg-violet-500/25 border border-violet-200 dark:border-violet-500/20 transition-all"
+                        >
+                            <Brain className="w-4 h-4" />
+                            MMEE
+                        </button>
                         {showTryDemoButton && (
                             <button
                                 onClick={handleTryDemoClick}
@@ -324,6 +332,20 @@ export function Header({
                         {/* Action buttons that appear when FAB is clicked */}
                         {mobileActionsOpen && (
                             <div className="fixed bottom-24 right-6 flex flex-col gap-4 items-end z-20">
+                                {/* MMEE Evaluator Button */}
+                                <div className="flex items-center gap-3">
+                                    <span className="bg-violet-600 text-white py-2 px-4 rounded-full text-sm shadow-md">
+                                        MMEE Evaluator
+                                    </span>
+                                    <button
+                                        onClick={() => { router.push('/evaluate'); setMobileActionsOpen(false); }}
+                                        className="w-14 h-14 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center shadow-md cursor-pointer"
+                                        aria-label="Open MMEE Evaluator"
+                                    >
+                                        <Brain className="h-6 w-6" />
+                                    </button>
+                                </div>
+
                                 {/* Try a demo Button */}
                                 {showTryDemoButton && (
                                     <div className="flex items-center gap-3">
