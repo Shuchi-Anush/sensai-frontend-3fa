@@ -188,7 +188,7 @@ export function Header({
                 <div className="flex items-center space-x-4 pr-1">
                         {/* MMEE Evaluator Link */}
                         <button
-                            onClick={() => router.push('/evaluate')}
+                            onClick={() => router.push(schoolId ? `/school/${schoolId}/evaluate` : '/evaluate')}
                             className="hidden md:flex items-center gap-2 px-5 py-3 text-sm font-medium rounded-full cursor-pointer bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 hover:bg-violet-200 dark:hover:bg-violet-500/25 border border-violet-200 dark:border-violet-500/20 transition-all"
                         >
                             <Brain className="w-4 h-4" />
@@ -338,7 +338,7 @@ export function Header({
                                         MMEE Evaluator
                                     </span>
                                     <button
-                                        onClick={() => { router.push('/evaluate'); setMobileActionsOpen(false); }}
+                                        onClick={() => { router.push(schoolId ? `/school/${schoolId}/evaluate` : '/evaluate'); setMobileActionsOpen(false); }}
                                         className="w-14 h-14 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center shadow-md cursor-pointer"
                                         aria-label="Open MMEE Evaluator"
                                     >

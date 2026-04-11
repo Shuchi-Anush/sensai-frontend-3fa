@@ -49,12 +49,17 @@ export function useCourses() {
   
   // Fetch courses immediately when user ID is available
   useEffect(() => {
-    if (!isAuthenticated || !user?.id || authLoading) {
+    if (authLoading) {
       return;
     }
-    
+
+    if (!isAuthenticated || !user?.id) {
+      setIsLoading(false);
+      return;
+    }
+
     setIsLoading(true);
-    
+
     // Simple fetch without caching
     fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/users/${user.id}/courses`)
       .then(response => {
@@ -106,12 +111,17 @@ export function useSchools() {
   
   // Fetch schools immediately when user ID is available
   useEffect(() => {
-    if (!isAuthenticated || !user?.id || authLoading) {
+    if (authLoading) {
       return;
     }
-    
+
+    if (!isAuthenticated || !user?.id) {
+      setIsLoading(false);
+      return;
+    }
+
     setIsLoading(true);
-    
+
     // Simple fetch without caching
     fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/users/${user.id}/orgs`)
       .then(response => {

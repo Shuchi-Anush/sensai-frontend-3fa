@@ -262,7 +262,7 @@ export default function Home() {
 
               {/* MMEE Evaluator Feature Card */}
               <div className="mt-12">
-                <Link href="/evaluate" className="block group">
+                <Link href={schoolId ? `/school/${schoolId}/evaluate` : "/evaluate"} className="block group">
                   <div className="relative rounded-2xl overflow-hidden border border-violet-200 dark:border-violet-500/20 bg-gradient-to-br from-violet-50 via-white to-purple-50 dark:from-violet-950/40 dark:via-zinc-900 dark:to-purple-950/30 p-6 sm:p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-violet-300 dark:hover:border-violet-500/40">
                     {/* Background glow */}
                     <div className="absolute top-0 right-0 w-64 h-64 bg-violet-400/5 dark:bg-violet-500/10 rounded-full blur-3xl pointer-events-none" />

@@ -6,7 +6,8 @@ import { Header } from "@/components/layout/header";
 import { useAuth } from "@/lib/auth";
 import { useSchools } from "@/lib/api";
 import { motion } from "framer-motion"; // Import Framer Motion
-import { X } from "lucide-react"; // Import X icon
+import { X, AlertTriangle } from "lucide-react"; // Import X icon
+import { signOut } from "next-auth/react";
 
 export default function CreateSchool() {
     const router = useRouter();
@@ -109,7 +110,7 @@ export default function CreateSchool() {
         e.preventDefault();
 
         if (!user?.id) {
-            console.error("User not authenticated");
+            setSlugError("Your session is missing a user ID. Please sign out and sign back in with the backend server running, then try again.");
             return;
         }
 
@@ -247,6 +248,24 @@ export default function CreateSchool() {
                     ) : (
                         <>
                             <h1 className="text-3xl font-light mb-6 sm:mb-8 text-center">Create Your School</h1>
+
+                            {/* Session ID warning */}
+                            {!user?.id && !isLoadingSchools && (
+                                <div className="mb-6 flex items-start gap-3 px-4 py-4 rounded-lg bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30 text-amber-700 dark:text-amber-400 text-sm">
+                                    <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                    <div>
+                                        <p className="font-medium mb-1">Session issue detected</p>
+                                        <p className="text-amber-600 dark:text-amber-500">Your session is missing a user ID. This usually happens when the backend was offline during sign-in. Please sign out and sign back in with the backend running.</p>
+                                        <button
+                                            type="button"
+                                            onClick={() => signOut({ callbackUrl: "/login" })}
+                                            className="mt-2 text-xs font-medium underline underline-offset-2 cursor-pointer"
+                                        >
+                                            Sign out now
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
 
                             <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
                                 {/* School Name */}

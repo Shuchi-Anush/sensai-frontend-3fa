@@ -25,6 +25,7 @@ import {
   Bug,
   CircleAlert,
   MessageSquareWarning,
+  ListChecks,
 } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -64,6 +65,190 @@ interface HistoryItem extends EvaluationResult {
 }
 
 type InputMode = "code" | "text" | "problem_solving";
+type CodeQuestion = "binary_search" | "fibonacci" | "palindrome";
+type Language = "python" | "javascript" | "java" | "cpp";
+
+interface TestCaseDisplayResult {
+  test_case_id: number;
+  input: string;
+  expected_output: string;
+  actual_output?: string | null;
+  passed: boolean;
+  status: string;
+  error?: string | null;
+}
+
+const LANGUAGE_LABELS: Record<Language, string> = {
+  python: "Python",
+  javascript: "JavaScript",
+  java: "Java",
+  cpp: "C++",
+};
+
+const FIXED_QUESTIONS: Record<CodeQuestion, {
+  id: CodeQuestion;
+  title: string;
+  description: string;
+  templates: Record<Language, string>;
+  testCases: { id: number; input: string; expected_output: string }[];
+}> = {
+  binary_search: {
+    id: "binary_search",
+    title: "Binary Search",
+    description: "Given a sorted integer array and a target, find its 0-based index using binary search. Print -1 if not found.",
+    templates: {
+      python: `arr = list(map(int, input().split()))
+target = int(input())
+
+def binary_search(arr, target):
+    # Write your implementation here
+    pass
+
+print(binary_search(arr, target))`,
+      javascript: `const lines = require('fs').readFileSync(0, 'utf8').trim().split('\\n');
+const arr = lines[0].trim().split(' ').map(Number);
+const target = Number(lines[1].trim());
+
+function binarySearch(arr, target) {
+    // Write your implementation here
+}
+
+console.log(binarySearch(arr, target));`,
+      java: `import java.util.Scanner;
+
+public class Solution {
+    static int binarySearch(int[] arr, int target) {
+        // Write your implementation here
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String[] parts = sc.nextLine().trim().split("\\\\s+");
+        int[] arr = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);
+        int target = Integer.parseInt(sc.nextLine().trim());
+        System.out.println(binarySearch(arr, target));
+    }
+}`,
+      cpp: `#include <iostream>
+#include <vector>
+#include <sstream>
+using namespace std;
+
+int binarySearch(vector<int>& arr, int target) {
+    // Write your implementation here
+    return -1;
+}
+
+int main() {
+    string line;
+    getline(cin, line);
+    istringstream iss(line);
+    vector<int> arr;
+    int x;
+    while (iss >> x) arr.push_back(x);
+    int target;
+    cin >> target;
+    cout << binarySearch(arr, target) << endl;
+    return 0;
+}`,
+    },
+    testCases: [
+      { id: 1, input: "1 3 5 7 9\n5", expected_output: "2" },
+      { id: 2, input: "2 4 6 8 10\n1", expected_output: "-1" },
+      { id: 3, input: "1\n1", expected_output: "0" },
+      { id: 4, input: "1 2 3 4 5\n5", expected_output: "4" },
+      { id: 5, input: "10 20 30 40 50\n30", expected_output: "2" },
+    ],
+  },
+  fibonacci: {
+    id: "fibonacci",
+    title: "Fibonacci Series",
+    description: "Given N, print the first N Fibonacci numbers (F(0)=0, F(1)=1, ...) separated by spaces.",
+    templates: {
+      python: `n = int(input())
+
+# Print first n Fibonacci numbers separated by spaces
+# F(0)=0, F(1)=1, F(2)=1, F(3)=2, ...`,
+      javascript: `const n = parseInt(require('fs').readFileSync(0, 'utf8').trim());
+
+// Print first n Fibonacci numbers separated by spaces
+// F(0)=0, F(1)=1, F(2)=1, F(3)=2, ...`,
+      java: `import java.util.Scanner;
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = Integer.parseInt(sc.nextLine().trim());
+        // Print first n Fibonacci numbers separated by spaces
+        // F(0)=0, F(1)=1, F(2)=1, F(3)=2, ...
+    }
+}`,
+      cpp: `#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    // Print first n Fibonacci numbers separated by spaces
+    // F(0)=0, F(1)=1, F(2)=1, F(3)=2, ...
+    return 0;
+}`,
+    },
+    testCases: [
+      { id: 1, input: "1", expected_output: "0" },
+      { id: 2, input: "5", expected_output: "0 1 1 2 3" },
+      { id: 3, input: "8", expected_output: "0 1 1 2 3 5 8 13" },
+      { id: 4, input: "2", expected_output: "0 1" },
+      { id: 5, input: "10", expected_output: "0 1 1 2 3 5 8 13 21 34" },
+    ],
+  },
+  palindrome: {
+    id: "palindrome",
+    title: "Reverse Palindrome",
+    description: "Check if a string reads the same forwards and backwards. Print 'Yes' if palindrome, 'No' otherwise.",
+    templates: {
+      python: `s = input()
+
+# Check if s is a palindrome
+# Print 'Yes' or 'No'`,
+      javascript: `const s = require('fs').readFileSync(0, 'utf8').trim();
+
+// Check if s is a palindrome
+// Print 'Yes' or 'No'`,
+      java: `import java.util.Scanner;
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String s = sc.nextLine().trim();
+        // Check if s is a palindrome
+        // Print 'Yes' or 'No'
+    }
+}`,
+      cpp: `#include <iostream>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    string s;
+    cin >> s;
+    // Check if s is a palindrome
+    // Print 'Yes' or 'No'
+    return 0;
+}`,
+    },
+    testCases: [
+      { id: 1, input: "racecar", expected_output: "Yes" },
+      { id: 2, input: "hello", expected_output: "No" },
+      { id: 3, input: "madam", expected_output: "Yes" },
+      { id: 4, input: "abcba", expected_output: "Yes" },
+      { id: 5, input: "python", expected_output: "No" },
+    ],
+  },
+};
 
 /* ------------------------------------------------------------------ */
 /*  Animated Radial Gauge                                              */
@@ -246,8 +431,20 @@ export default function EvaluatePage() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [showHistory, setShowHistory] = useState(false);
   const [expandedHistoryId, setExpandedHistoryId] = useState<number | null>(null);
+  const [evaluationError, setEvaluationError] = useState<string | null>(null);
+  const [selectedQuestion, setSelectedQuestion] = useState<CodeQuestion>("binary_search");
+  const [selectedLanguage, setSelectedLanguage] = useState<Language>("python");
+  const [testCaseResults, setTestCaseResults] = useState<TestCaseDisplayResult[] | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Auto-populate template when question, language, or code mode changes
+  useEffect(() => {
+    if (inputMode === "code") {
+      setInputData(FIXED_QUESTIONS[selectedQuestion].templates[selectedLanguage]);
+      setTestCaseResults(null);
+    }
+  }, [selectedQuestion, selectedLanguage, inputMode]);
 
   // Fetch history on mount
   useEffect(() => {
@@ -255,6 +452,7 @@ export default function EvaluatePage() {
   }, []);
 
   const fetchHistory = async () => {
+    if (!process.env.NEXT_PUBLIC_BACKEND_URL) return;
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/evaluate/history?limit=20`
@@ -264,7 +462,7 @@ export default function EvaluatePage() {
         setHistory(data);
       }
     } catch (e) {
-      console.error("Failed to fetch history:", e);
+      // History is non-critical; silently ignore fetch failures
     }
   };
 
@@ -274,18 +472,26 @@ export default function EvaluatePage() {
     setIsLoading(true);
     setResult(null);
     setCurrentStep(0);
+    setEvaluationError(null);
+    setTestCaseResults(null);
 
     try {
+      const body: Record<string, string> = { input_data: inputData };
+      if (inputMode === "code") {
+        body.question_id = selectedQuestion;
+        body.language = selectedLanguage;
+      }
+
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/evaluate`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ input_data: inputData }),
+          body: JSON.stringify(body),
         }
       );
 
-      if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
 
       const reader = res.body?.getReader();
       if (!reader) throw new Error("No response body");
@@ -306,6 +512,9 @@ export default function EvaluatePage() {
           try {
             const parsed = JSON.parse(line);
             if (parsed.step) setCurrentStep(parsed.step);
+            if (parsed.step === 3 && parsed.result?.test_results) {
+              setTestCaseResults(parsed.result.test_results);
+            }
             if (parsed.step === 8 && parsed.result) {
               setResult(parsed.result);
               setTimeout(() => {
@@ -323,8 +532,13 @@ export default function EvaluatePage() {
 
       // Refresh history
       await fetchHistory();
-    } catch (e) {
-      console.error("Evaluation failed:", e);
+    } catch (e: any) {
+      const isNetworkError = e instanceof TypeError && e.message === "Failed to fetch";
+      setEvaluationError(
+        isNetworkError
+          ? "Cannot reach the backend server. Make sure it is running on http://localhost:8000."
+          : `Evaluation failed: ${e.message}`
+      );
     } finally {
       setIsLoading(false);
     }
@@ -412,6 +626,108 @@ export default function EvaluatePage() {
             })}
           </div>
 
+          {/* Question Selector + Test Cases — Code Mode Only */}
+          {inputMode === "code" && (
+            <div className="px-4 pt-4 space-y-3">
+              {/* Question selector cards */}
+              <div>
+                <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">
+                  Choose a Question
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {(["binary_search", "fibonacci", "palindrome"] as CodeQuestion[]).map((qId) => {
+                    const isActive = selectedQuestion === qId;
+                    return (
+                      <button
+                        key={qId}
+                        onClick={() => setSelectedQuestion(qId)}
+                        className={`text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition-all ${
+                          isActive
+                            ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-400"
+                            : "border-zinc-800/60 bg-zinc-900/30 text-zinc-400 hover:border-zinc-600/60 hover:text-zinc-200"
+                        }`}
+                      >
+                        {FIXED_QUESTIONS[qId].title}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Language selector */}
+              <div>
+                <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">
+                  Language
+                </p>
+                <div className="flex gap-2 flex-wrap">
+                  {(["python", "javascript", "java", "cpp"] as Language[]).map((lang) => (
+                    <button
+                      key={lang}
+                      onClick={() => setSelectedLanguage(lang)}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
+                        selectedLanguage === lang
+                          ? "border-violet-500/50 bg-violet-500/10 text-violet-400"
+                          : "border-zinc-800/60 bg-zinc-900/30 text-zinc-400 hover:border-zinc-600/60 hover:text-zinc-200"
+                      }`}
+                    >
+                      {LANGUAGE_LABELS[lang]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Test Cases Panel */}
+              <div className="rounded-xl border border-zinc-800/60 bg-zinc-950/40 p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <ListChecks className="w-3.5 h-3.5 text-cyan-400" />
+                  <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                    {FIXED_QUESTIONS[selectedQuestion].title} — 5 Test Cases
+                  </span>
+                  {testCaseResults && (
+                    <span className="ml-auto text-[11px] font-semibold text-emerald-400">
+                      {testCaseResults.filter(r => r.passed).length}/5 passed
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-zinc-500 mb-2.5">
+                  {FIXED_QUESTIONS[selectedQuestion].description}
+                </p>
+                <div className="space-y-1.5">
+                  {FIXED_QUESTIONS[selectedQuestion].testCases.map((tc, idx) => {
+                    const res = testCaseResults?.find(r => r.test_case_id === tc.id);
+                    return (
+                      <div
+                        key={tc.id}
+                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-mono transition-colors ${
+                          res
+                            ? res.passed
+                              ? "bg-emerald-500/10 border border-emerald-500/20"
+                              : "bg-red-500/10 border border-red-500/20"
+                            : "bg-zinc-900/30 border border-zinc-800/40"
+                        }`}
+                      >
+                        {res ? (
+                          res.passed
+                            ? <CheckCircle2 className="w-3 h-3 text-emerald-400 flex-shrink-0" />
+                            : <XCircle className="w-3 h-3 text-red-400 flex-shrink-0" />
+                        ) : (
+                          <span className="w-3 h-3 rounded-full border border-zinc-700 flex-shrink-0 flex items-center justify-center text-[8px] text-zinc-600">{idx + 1}</span>
+                        )}
+                        <span className="text-zinc-500 flex-shrink-0">Case {idx + 1}:</span>
+                        <span className="text-zinc-300 truncate max-w-[120px]">{tc.input.replace('\n', ' → ')}</span>
+                        <span className="text-zinc-700">→</span>
+                        <span className="text-cyan-400 flex-shrink-0">{tc.expected_output}</span>
+                        {res && !res.passed && res.actual_output && (
+                          <span className="text-red-400 flex-shrink-0 ml-auto">got: {res.actual_output}</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Text area input */}
           <div className="p-4">
             <textarea
@@ -419,8 +735,8 @@ export default function EvaluatePage() {
               value={inputData}
               onChange={(e) => setInputData(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={placeholders[inputMode]}
-              rows={inputMode === "code" ? 12 : 8}
+              placeholder={inputMode === "code" ? "" : placeholders[inputMode]}
+              rows={inputMode === "code" ? 10 : 8}
               className={`w-full bg-zinc-950/60 border border-zinc-800/60 rounded-xl p-4 text-sm text-zinc-200 placeholder-zinc-600 resize-none focus:outline-none focus:ring-1 focus:ring-violet-500/40 focus:border-violet-500/40 transition-all ${
                 inputMode === "code" ? "font-mono" : "font-sans"
               }`}
@@ -454,6 +770,21 @@ export default function EvaluatePage() {
             </button>
           </div>
         </motion.div>
+
+        {/* Error Banner */}
+        <AnimatePresence>
+          {evaluationError && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="mt-6 flex items-start gap-3 px-5 py-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm"
+            >
+              <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <span>{evaluationError}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Loading Steps Indicator */}
         <AnimatePresence>
@@ -607,10 +938,39 @@ export default function EvaluatePage() {
                         <span className="flex-shrink-0 w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-[12px] font-bold border border-cyan-500/20">
                         1
                         </span>
-                        <h3 className="font-semibold text-cyan-400">Automated graded score after evaluation</h3>
+                        <h3 className="font-semibold text-cyan-400">Autograder — Test Case Results</h3>
                     </div>
-                    <div className="ml-8 text-zinc-400 bg-black/20 p-3 rounded-lg border border-white/5">
-                        <span className="font-medium text-white">{result.scores.auto * 100} / 100</span> — {result.feedback?.auto.verdict || "Evaluated correctly."}
+                    <div className="ml-8 space-y-2">
+                      <div className="text-zinc-400 bg-black/20 p-3 rounded-lg border border-white/5">
+                        <span className="font-medium text-white">{(result.scores.auto * 100).toFixed(0)} / 100</span>
+                        {" "}— {result.feedback?.auto.verdict || "Evaluated correctly."}
+                      </div>
+                      {testCaseResults && (
+                        <div className="space-y-1">
+                          {testCaseResults.map((tc, idx) => (
+                            <div key={tc.test_case_id} className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-mono ${
+                              tc.passed
+                                ? "bg-emerald-500/10 border border-emerald-500/20"
+                                : "bg-red-500/10 border border-red-500/20"
+                            }`}>
+                              {tc.passed
+                                ? <CheckCircle2 className="w-3 h-3 text-emerald-400 flex-shrink-0" />
+                                : <XCircle className="w-3 h-3 text-red-400 flex-shrink-0" />
+                              }
+                              <span className="text-zinc-500">Case {idx + 1}</span>
+                              <span className={tc.passed ? "text-emerald-400" : "text-red-400"}>
+                                {tc.passed ? "PASSED" : tc.status}
+                              </span>
+                              {!tc.passed && tc.actual_output && (
+                                <span className="text-zinc-500 ml-auto">
+                                  expected <span className="text-cyan-400">{tc.expected_output}</span>
+                                  {" · "}got <span className="text-red-400">{tc.actual_output}</span>
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </motion.div>
 
